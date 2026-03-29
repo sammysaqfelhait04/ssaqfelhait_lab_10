@@ -1,0 +1,85 @@
+"""Word Count Analyzer
+Sammy Saqfelhait
+Date: 03/29/2026
+"""
+
+from pathlib import Path
+import string
+
+
+class WordAnalyzer:
+    def __init__(self, filepath):
+        self._path = Path(filepath)   
+        self._frequencies = {}        
+
+    def process_file(self):
+        try:
+            if not self._path.exists():
+                raise FileNotFoundError
+
+            with self._path.open("r", encoding="utf-8") as file:
+                translator = str.maketrans('', '', string.punctuation)
+
+                for line in file:
+                    line = line.lower()
+                    line = line.translate(translator)
+                    words = line.split()
+
+                    for word in words:
+                        if word in self._frequencies:
+                            self._frequencies[word] += 1
+                        else:
+                            self._frequencies[word] = 1
+
+            return True
+
+        except FileNotFoundError:
+            print("Error: File not found.")
+            return False
+
+    def print_report(self):
+        print()
+        for word in sorted(self._frequencies.keys()):
+            print(f"{word:<10} :: {self._frequencies[word]}")
+
+
+def main():
+    files = {
+        "1": ("Princess of Mars", Path("princess_mars.txt")),
+        "2": ("Tarzan", Path("Tarzan.txt")),
+        "3": ("Treasure Island", Path("treasure_island.txt")),
+        "4": ("Monte Cristo", Path("monte_cristo.txt"))
+    }
+
+    while True:
+        print("\n--- Word Analyzer ---")
+        print("Please select a file to analyze:")
+
+        for key, (name, _) in files.items():
+            print(f"{key}. {name}")
+        print("5. Exit")
+
+        choice = input("\nEnter your choice (1-5): ")
+
+        if choice == "5":
+            print("\nGoodbye!")
+            break
+
+        if choice not in files:
+            print("\nInvalid choice. Please select from 1-5.")
+            input("Press Enter to return to the menu...")
+            continue
+
+        filename = files[choice][1]
+        print(f"\nProcessing '{filename.name}'...\n")
+
+        analyzer = WordAnalyzer(filename)
+
+        if analyzer.process_file():
+            analyzer.print_report()
+
+        input("\nPress Enter to return to the menu...")
+
+
+if __name__ == "__main__":
+    main()
